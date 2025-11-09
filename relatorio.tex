@@ -1,0 +1,170 @@
+\documentclass[12pt,a4paper]{article}
+
+% Pacotes essenciais
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage{graphicx}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{float} % Para tabelas e figuras
+\usepackage{booktabs} % Para tabelas mais bonitas
+
+% Título e cabeçalho
+\title{{\footnotesize Universidade Federal de Minas Gerais\\Escola de Engenharia\\ELE077 Otimização Não Linear\\} \vspace{5mm} Trabalho Computacional I}
+
+% Autores do trabalho
+\author{Nome Completo 1 \and Arthur Felipe Reis Souza}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{Problema 1}
+
+Resolução do primeiro problema apresentado no trabalho.
+
+\section{Problema 2}
+
+\subsection{Análise da Função-Objetivo}
+
+O Problema 2 consiste em um problema de recuperação de imagem (deblurring), onde o objetivo é encontrar a imagem nítida $x$ minimizando a seguinte função-objetivo:
+\[ f(x) = \underbrace{||Ax - b||_2^2}_{\text{Termo de Fidelidade}} + \underbrace{\lambda \cdot TV(x)}_{\text{Termo de Regularização}} \]
+
+Onde essa função objetivo, dual, é composta por dois termos:
+
+\begin{enumerate}
+    \item \textbf{Termo de Fidelidade ($||Ax - b||_2^2$):} Este termo é uma função quadrática, que mede o erro quadrático entre a imagem não borrada, $x$ convolucionado pela operação $A$, e a imagem observada $b$. Esse termo é uma forma quadrática com Hessiana $2A^T A$ (positiva semi-definida), que indica que a função é convexa.
+    
+    \item \textbf{Termo de Regularização ($\lambda \cdot TV(x)$):} Este é o termo de Variação Total, que também é conhecido como termo regularizador em machine learning.
+    \begin{itemize}
+        \item \textbf{Diferenciabilidade:} A função $TV(x)$ clássica não é diferenciável quando o gradiente da imagem é nulo. Por causa disso, o problema entao utiliza uma versão suavizada, com a introdução do termo $\epsilon$ na equação $TV(X)=\sum_{i,j}\sqrt{(\dots)^{2}+(\dots)^{2}+\epsilon}$. Como $\epsilon = 10^{-8}$ é um valor pequeno e estritamente positivo, o argumento da raiz quadrada é sempre maior que zero. Isso deixa a função $TV(x)$ diferenciável.
+        \item \textbf{Convexidade:} A função de regularizadora é conexa também.
+    \end{itemize}
+\end{enumerate}
+
+\textbf{Conclusão da Análise:}
+\begin{itemize}
+    \item A função-objetivo $f(x)$ é a soma de duas funções convexas, resultando tambem em uma função convexa.
+    \item Por ser convexa, ela é também unimodal, garantindo que qualquer mínimo local encontrado é também o mínimo global.
+    \item A função é diferenciavel, suavemente, em todo o seu domínio devido à introdução do termo $\epsilon$.
+    \item Trata-se de um problema de alta dimensionalidade, considerando-se que a imagem possui $32 \times 32$ pixels, resultando em um vetor de otimização $x$ com $n = 1024$ variáveis.
+\end{itemize}
+
+\subsection{Escolha do Método de Otimização}
+Com base na análise, a função é convexa, diferenciável e de alta dimensionalidade.
+
+\begin{itemize}
+    \item \textbf{Método de Newton:} Exigiria o cálculo, armazenamento e inversão de uma matriz Hessiana de $1024 \times 1024$ a cada iteração, o que é computacionalmente caro.
+    \item \textbf{Métodos Quasi-Newton (ex: BFGS):} São uma boa opção, pois evitam o cálculo da Hessiana, como feito anteriormente. No entanto, ainda precisam armazenar uma aproximação $n \times n$ da sua inversa.
+    \item \textbf{Método dos Gradientes Conjugados (CG):} Esta é a melhor escolha. Conforme visto em aula, o método do gradiente é "o mais indicado e o mais usado em problemas de otimização não linear de elevada dimensão" (problemas com $n > 200$). Sua grande vantagem é a baixa necessidade de usar memoria, pois não precisa armazenar a Hessiana como os métodos anteriores.
+\end{itemize}
+
+\subsection{Implementação e Resultados}
+O problema foi implementado no notebook (notebook\_q2\_tp.ipynb). O ponto inicial $x_0$ foi a própria imagem borrada e ruidosa. A otimização foi executada por 10 iterações (seguindo a dica das instruções) para os métodos CG e BFGS (para comparação).
+
+Os resultados obtidos foram:
+
+\begin{table}[H]
+\centering
+\caption{Resultados da Otimização - Problema 2 (MAX ITER = 10)}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Métrica & Método CG & Método BFGS \\ \midrule
+Iterações (nit) & 10 & 10 \\
+Avaliações Funç. (nfev) & 15375 & 13325 \\
+Valor Inicial $f(x_0)$ & 8.6517 & 8.6517 \\
+Valor Final $f(x^*)$ & \textbf{4.1235} & 4.1346 \\
+Tempo de Execução & 5.31 s & 5.44 s \\ \bottomrule
+\end{tabular}
+\label{tab:prob2_results}
+\end{table}
+
+\subsection{Discussão dos Resultados}
+Ambos os métodos conseguiram reduzir significativamente o valor da função-objetivo em apenas 10 iterações. O método CG obteve um valor final ligeiramente melhor.
+
+Conforme mostrado na Figura \ref{fig:prob2_img}, as imagens reconstruídas já apresentam uma nitidez visivelmente maior que a imagem de entrada, demonstrando o sucesso da formulação do problema.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{reconstructed_images_problem2.png}
+    \caption{Comparação visual dos resultados do Problema 2.}
+    \label{fig:prob2_img}
+\end{figure}
+
+
+\section{Problema 3}
+
+Resolução do terceiro problema apresentado no trabalho.
+
+\section{Problema 4}
+
+\subsection{Análise da Função-Objetivo}
+O Problema 4 busca a posição de equilíbrio $(x_1, x_2)$ de um sistema massa-mola minimizando sua energia potencial total $U(x_1, x_2)$:
+\[ U(x_1, x_2) = \frac{1}{2}k_2 x_1^2 + \frac{1}{2}k_3(x_2-x_1)^2 + \frac{1}{2}k_1 x_2^2 - Px_2 \]
+Substituindo os valores $k_1=1000$, $k_2=1500$, $k_3=2000$ e $P=100$, e expandindo os termos:
+\[ U(x_1, x_2) = 750 x_1^2 + 1000(x_2-x_1)^2 + 500 x_2^2 - 100x_2 \]
+\[ U(x_1, x_2) = 1750 x_1^2 + 1500 x_2^2 - 2000 x_1 x_2 - 100x_2 \]
+
+\begin{enumerate}
+    \item \textbf{Diferenciabilidade:} A função $U(x_1, x_2)$ é um polinômio de grau 2, portanto é quadrática e diferenciavel.
+    
+    \item \textbf{Convexidade:} Sendo uma função quadrática, sua convexidade é determinada pela sua matriz Hessiana $H$. O gradiente $\nabla U$ e a Hessiana $H$ são:
+    \[ \nabla U(x) = \begin{bmatrix} \frac{\partial U}{\partial x_1} \\ \frac{\partial U}{\partial x_2} \end{bmatrix} = \begin{bmatrix} 3500x_1 - 2000x_2 \\ 3000x_2 - 2000x_1 - 100 \end{bmatrix} \]
+    \[ H = \begin{bmatrix} 3500 & -2000 \\ -2000 & 3000 \end{bmatrix} \]
+    Para verificar se $H$ é positiva definida, calculamos os determinantes das submatrizes principais:
+    \begin{itemize}
+        \item $|H_1| = 3500 > 0$
+        \item $|H_2| = (3500)(3000) - (-2000)^2 = 10.500.000 - 4.000.000 = 6.500.000 > 0$
+    \end{itemize}
+    Como os determinantes são positivos, $H$ é positiva definida, e a função $U(x_1, x_2)$ é convexa.
+    
+    \item \textbf{Modalidade:} A função é quadrática, portanto é unimodal, possuindo um único mínimo global.
+    
+    \item \textbf{Dimensionalidade:} O problema possui $n=2$ variáveis, considerado de baixa dimensionalidade.
+\end{enumerate}
+
+\subsection{Escolha do Método de Otimização}
+A função-objetivo é quadrática, estritamente convexa e de baixa dimensão.
+
+\begin{itemize}
+    \item \textbf{Método de Newton:} É a escolha ideal. As notas de aula afirmam que, para uma função que é exatamente quadrática, o Método de Newton converge para o mínimo exato em uma única iteração.
+    \item \textbf{Métodos Quasi-Newton (BFGS) e Gradientes Conjugados (CG):} Também são excelentes escolhas. A teoria garante que ambos convergem em no máximo $n$ iterações para um problema quadrático. Como $n=2$, eles devem convergir em no máximo 2 iterações.
+\end{itemize}
+
+\textbf{Justificativa:}
+O método mais adequado teoricamente é o Método de Newton, pois a função é quadrática.
+
+\subsection{Implementação e Resultados}
+O problema foi implementado no notebook (notebook\_q4\_tp.ipynb). O ponto inicial foi $x_0 = (0, 0)$, que representa a posição de repouso do sistema antes da aplicação da força $P$. Os resultados da otimização estão na tabela  \ref{tab:prob4_results}.
+
+\begin{table}[H]
+\centering
+\caption{Resultados da Otimização - Problema 4}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Métrica & Método Newton-CG & Método BFGS & Método CG \\ \midrule
+Iterações (nit) & 2 & 3 & 2 \\
+Avaliações Funç. (nfev) & 2 & 5 & 5 \\
+Gradiente (njev) & 2 & 5 & 5 \\
+Hessiana (nhev) & 2 & 0 & 0 \\
+Valor Inicial $f(x_0)$ & 0.0000 & 0.0000 & 0.0000 \\
+Valor Final $f(x^*)$ & \textbf{-2.6923} & \textbf{-2.6923} & \textbf{-2.6923} \\
+Solução $x_1^*$ (m) & \textbf{0.0308} & \textbf{0.0308} & \textbf{0.0308} \\
+Solução $x_2^*$ (m) & \textbf{0.0538} & \textbf{0.0538} & \textbf{0.0538} \\ \bottomrule
+\end{tabular}
+\label{tab:prob4_results}
+\end{table}
+
+\subsection{Discussão dos Resultados}
+Todos os três métodos baseados em gradiente convergiram para o mesmo ponto de mínimo global:
+\begin{itemize}
+    \item $x_1^* \approx 0.0308$ m (deslocamento do carrinho A)
+    \item $x_2^* \approx 0.0538$ m (deslocamento do carrinho B)
+    \item $U_{min} \approx -2.6923$ J (energia potencial mínima no equilíbrio)
+\end{itemize}
+
+Isso confirma que a solução encontrada é o único mínimo global, como previsto pela análise de convexidade.
+
+\end{document}
